@@ -9,6 +9,7 @@ final class PreferencesViewController: NSViewController, NSTableViewDataSource, 
     private var cancellables = Set<AnyCancellable>()
 
     private let enabledBox = NSButton(checkboxWithTitle: "Enabled  (⌃⌥⌘P)", target: nil, action: nil)
+    private let fullScreenBox = NSButton(checkboxWithTitle: "Hide in full-screen apps", target: nil, action: nil)
     private let presetPopup = NSPopUpButton()
     private let intensitySlider = NSSlider(value: 0, minValue: 0, maxValue: 1, target: nil, action: nil)
     private let tintSlider = NSSlider(value: 0, minValue: 0, maxValue: 1, target: nil, action: nil)
@@ -26,7 +27,8 @@ final class PreferencesViewController: NSViewController, NSTableViewDataSource, 
 
     override func loadView() {
         for (b, a) in [(enabledBox, #selector(enabledChanged)), (loginBox, #selector(loginChanged)),
-                       (removeButton, #selector(removeApp))] as [(NSButton, Selector)] {
+                       (removeButton, #selector(removeApp)),
+                       (fullScreenBox, #selector(fullScreenChanged))] as [(NSButton, Selector)] {
             b.target = self; b.action = a
         }
         presetPopup.addItems(withTitles: TexturePreset.allCases.map(\.title))
@@ -67,7 +69,7 @@ final class PreferencesViewController: NSViewController, NSTableViewDataSource, 
         hint.textColor = .secondaryLabelColor
 
         let stack = NSStackView(views: [
-            grid, separator(),
+            grid, fullScreenBox, separator(),
             label("Excluded apps", bold: true), hint, scroll,
             NSStackView(views: [addButton, removeButton]),
             separator(), loginBox, loginError,
@@ -88,6 +90,7 @@ final class PreferencesViewController: NSViewController, NSTableViewDataSource, 
 
     private func refresh() {
         enabledBox.state = settings.enabled ? .on : .off
+        fullScreenBox.state = settings.hideInFullScreen ? .on : .off
         presetPopup.selectItem(at: TexturePreset.allCases.firstIndex(of: settings.preset) ?? 0)
         intensitySlider.doubleValue = settings.intensity
         tintSlider.doubleValue = settings.tint
@@ -99,6 +102,8 @@ final class PreferencesViewController: NSViewController, NSTableViewDataSource, 
     // MARK: - Actions
 
     @objc private func enabledChanged() { settings.enabled = enabledBox.state == .on }
+
+    @objc private func fullScreenChanged() { settings.hideInFullScreen = fullScreenBox.state == .on }
 
     @objc private func presetChanged() {
         settings.preset = TexturePreset.allCases[presetPopup.indexOfSelectedItem]

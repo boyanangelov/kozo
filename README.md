@@ -27,6 +27,7 @@ code by `scripts/make-demo.sh`. On your screen the effect looks the same.
 - Intensity and tint sliders, right in the menu bar
 - Global hotkey **⌃⌥⌘P** to toggle the texture
 - Works on every display, in every Space and over full-screen apps, with a per-display on/off switch
+- Optionally hide the texture on any display that is showing a full-screen app
 - Exclude apps (Photoshop, video players, …): the texture fades out while one of them is in front
 - Left out of screenshots and screen recordings
 - Click-through: the overlay never steals clicks, scrolling or focus

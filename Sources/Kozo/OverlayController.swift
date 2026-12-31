@@ -7,6 +7,7 @@ final class OverlayController {
     private var windows: [CGDirectDisplayID: OverlayWindow] = [:]
     private var cancellables = Set<AnyCancellable>()
     private var suppressed = false   // true while an excluded app is frontmost
+    private var fullScreenDisplays: Set<CGDirectDisplayID> = []
 
     init(settings: Settings) {
         self.settings = settings
@@ -41,6 +42,12 @@ final class OverlayController {
         apply(animated: true)
     }
 
+    func setFullScreenDisplays(_ ids: Set<CGDirectDisplayID>) {
+        guard ids != fullScreenDisplays else { return }
+        fullScreenDisplays = ids
+        apply(animated: true)
+    }
+
     private func apply(animated: Bool) {
         let preset = settings.preset
         let veil = TextureGenerator.veilColor(for: preset)
@@ -58,7 +65,9 @@ final class OverlayController {
             // Redraw now. This also works while the status menu is tracking a slider drag.
             view.displayIfNeeded()
 
-            let visible = settings.enabled && !suppressed && !settings.disabledDisplays.contains(id)
+            let hiddenForFullScreen = settings.hideInFullScreen && fullScreenDisplays.contains(id)
+            let visible = settings.enabled && !suppressed && !hiddenForFullScreen
+                && !settings.disabledDisplays.contains(id)
             setVisible(w, visible, animated: animated)
         }
     }

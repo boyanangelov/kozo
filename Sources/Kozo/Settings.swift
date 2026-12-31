@@ -30,6 +30,8 @@ final class Settings: ObservableObject {
     /// 0...1 strength of the preset's colour veil (warm for paper, grey for e-ink).
     @Published var tint: Double { didSet { save("tint", tint) } }
     @Published var excludedBundleIDs: [String] { didSet { save("excludedBundleIDs", excludedBundleIDs) } }
+    /// Hide the overlay on any display that is showing a full-screen app.
+    @Published var hideInFullScreen: Bool { didSet { save("hideInFullScreen", hideInFullScreen) } }
     /// Display IDs (CGDirectDisplayID) on which the overlay is turned off.
     @Published var disabledDisplays: [UInt32] { didSet { save("disabledDisplays", disabledDisplays.map(Int.init)) } }
 
@@ -39,12 +41,14 @@ final class Settings: ObservableObject {
             "preset": TexturePreset.matte.rawValue,
             "intensity": 0.4,
             "tint": 0.0,
+            "hideInFullScreen": false,
         ])
         enabled = d.bool(forKey: "enabled")
         preset = TexturePreset(rawValue: d.string(forKey: "preset") ?? "") ?? .matte
         intensity = d.double(forKey: "intensity")
         tint = d.double(forKey: "tint")
         excludedBundleIDs = d.stringArray(forKey: "excludedBundleIDs") ?? []
+        hideInFullScreen = d.bool(forKey: "hideInFullScreen")
         disabledDisplays = (d.array(forKey: "disabledDisplays") as? [Int] ?? []).map(UInt32.init)
     }
 

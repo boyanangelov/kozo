@@ -70,6 +70,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             let excluded = exclusion.isExcluded(app)
             menu.addItem(item(excluded ? "Stop Excluding \(name)" : "Exclude \(name)", #selector(toggleExcludeCurrent)))
         }
+        let fullScreen = item("Hide in Full-Screen Apps", #selector(toggleHideInFullScreen))
+        fullScreen.state = settings.hideInFullScreen ? .on : .off
+        menu.addItem(fullScreen)
         menu.addItem(.separator())
         let prefs = item("Preferences…", #selector(openPreferences))
         prefs.keyEquivalent = ","
@@ -106,6 +109,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             settings.excludedBundleIDs.append(id)
         }
     }
+
+    @objc private func toggleHideInFullScreen() { settings.hideInFullScreen.toggle() }
 
     @objc private func openPreferences() {
         if prefsWindow == nil {
